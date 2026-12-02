@@ -4,9 +4,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Business;
+use App\Models\Permission;
+use App\Services\RoleService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+
 
 class BusinessController extends Controller
 {
@@ -23,7 +27,9 @@ class BusinessController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+
+
+    public function store(Request $request, RoleService $roleService)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
@@ -49,24 +55,46 @@ class BusinessController extends Controller
             'pincode' => ['nullable', 'string', 'max:10'],
         ]);
 
-        $business = Business::create([
-            ...$validated,
-            'slug' => Str::slug($validated['name'])
-                . '-' . Str::lower(Str::random(8)),
-        ]);
+        $business = DB::transaction(function () use (
+            $validated,
+            $request,
+            $roleService
+        ) {
 
-        $business->users()->attach($request->user()->id, [
-            'role' => 'owner',
-            'status' => 'active',
-            'joined_at' => now(),
-        ]);
+            // 1. Create Business
+            $business = Business::create([
+                ...$validated,
+                'slug' => Str::slug($validated['name'])
+                    . '-' . Str::lower(Str::random(8)),
+            ]);
+
+            // 2. Create all default roles
+            $roleService->createDefaultRoles($business);
+
+            // 3. Get Owner role
+            $ownerRole = $business->roles()
+                ->where('slug', 'owner')
+                ->firstOrFail();
+
+            // 4. Attach logged-in user as Owner
+            $business->users()->attach($request->user()->id, [
+                'role' => 'owner',
+                'role_id' => $ownerRole->id,
+                'status' => 'active',
+                'joined_at' => now(),
+            ]);
+
+            return $business;
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Business created successfully',
-            'data' => $business,
+            'data' => $business->load('roles.permissions'),
         ], 201);
     }
+
+
 
     public function show(Request $request, int $id)
     {

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+use App\Models\Role;
+
 class Business extends Model
 {
     use SoftDeletes;
@@ -32,5 +34,10 @@ class Business extends Model
         return $this->belongsToMany(User::class, 'business_users')
             ->withPivot(['role', 'status', 'joined_at'])
             ->withTimestamps();
+    }
+
+    public function roles()
+    {
+        return $this->hasMany(Role::class);
     }
 }
