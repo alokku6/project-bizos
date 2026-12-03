@@ -5,7 +5,9 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BusinessContextController;
 use App\Http\Controllers\Api\V1\BusinessController;
 use App\Http\Controllers\Api\StaffController;
-
+use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\UnitController;
 use App\Http\Middleware\EnsureBusinessAccess;
 use App\Http\Middleware\CheckPermission;
 
@@ -55,6 +57,66 @@ Route::prefix('v1')->group(function () {
 
             Route::patch('/{staffId}/status', [StaffController::class, 'updateStatus'])
                 ->middleware(CheckPermission::class . ':staff.manage');
+        });
+
+
+        // Category Management
+        Route::prefix('business/categories')->group(function () {
+
+            Route::get('/', [CategoryController::class, 'index'])
+                ->middleware(CheckPermission::class . ':products.view');
+
+            Route::post('/', [CategoryController::class, 'store'])
+                ->middleware(CheckPermission::class . ':products.create');
+
+            Route::get('/{categoryId}', [CategoryController::class, 'show'])
+                ->middleware(CheckPermission::class . ':products.view');
+
+            Route::put('/{categoryId}', [CategoryController::class, 'update'])
+                ->middleware(CheckPermission::class . ':products.edit');
+
+            Route::delete('/{categoryId}', [CategoryController::class, 'destroy'])
+                ->middleware(CheckPermission::class . ':products.delete');
+        });
+
+        // Unit Management
+        Route::prefix('business/units')->group(function () {
+
+            Route::get('/', [UnitController::class, 'index'])
+                ->middleware(CheckPermission::class . ':products.view');
+
+            Route::post('/', [UnitController::class, 'store'])
+                ->middleware(CheckPermission::class . ':products.create');
+
+            Route::get('/{unitId}', [UnitController::class, 'show'])
+                ->middleware(CheckPermission::class . ':products.view');
+
+            Route::put('/{unitId}', [UnitController::class, 'update'])
+                ->middleware(CheckPermission::class . ':products.edit');
+
+            Route::delete('/{unitId}', [UnitController::class, 'destroy'])
+                ->middleware(CheckPermission::class . ':products.delete');
+        });
+
+
+
+        // Product Management
+        Route::prefix('business/products')->group(function () {
+
+            Route::get('/', [ProductController::class, 'index'])
+                ->middleware(CheckPermission::class . ':products.view');
+
+            Route::post('/', [ProductController::class, 'store'])
+                ->middleware(CheckPermission::class . ':products.create');
+
+            Route::get('/{productId}', [ProductController::class, 'show'])
+                ->middleware(CheckPermission::class . ':products.view');
+
+            Route::put('/{productId}', [ProductController::class, 'update'])
+                ->middleware(CheckPermission::class . ':products.edit');
+
+            Route::delete('/{productId}', [ProductController::class, 'destroy'])
+                ->middleware(CheckPermission::class . ':products.delete');
         });
     });
 });

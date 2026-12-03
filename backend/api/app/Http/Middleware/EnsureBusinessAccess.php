@@ -11,11 +11,6 @@ class EnsureBusinessAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
-
-        // dd([
-        //     'business_id' => $request->header('X-Business-ID'),
-        //     'all_headers' => $request->headers->all(),
-        // ]);
         $user = $request->user();
 
         if (!$user) {
@@ -38,11 +33,19 @@ class EnsureBusinessAccess
             ->where('businesses.id', $businessId)
             ->where('businesses.status', 'active')
             ->whereHas('users', function ($query) use ($user, $businessId) {
+
                 $query->where('users.id', $user->id)
                     ->where('business_users.status', 'active')
                     ->whereNotNull('business_users.role_id')
-                    ->whereHas('roles', function ($roleQuery) use ($businessId) {
-                        $roleQuery->where('roles.business_id', $businessId);
+                    ->whereExists(function ($roleQuery) use ($businessId) {
+
+                        $roleQuery->selectRaw('1')
+                            ->from('roles')
+                            ->whereColumn(
+                                'roles.id',
+                                'business_users.role_id'
+                            )
+                            ->where('roles.business_id', $businessId);
                     });
             })
             ->first();

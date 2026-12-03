@@ -40,4 +40,20 @@ class Business extends Model
     {
         return $this->hasMany(Role::class);
     }
+
+
+    public function categories()
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    public function units()
+    {
+        return $this->hasMany(Unit::class);
+    }
+
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
 }
